@@ -66,9 +66,9 @@ const Header = () => {
 
               <Link
                 href="/"
-                className="rounded-full bg-black text-white hover:bg-black/90 px-4 py-1.5 text-[12px] transition-all"
+                className="rounded-full bg-black text-white font-semibold hover:bg-black/90 px-4 py-1.5 text-[12px] transition-all"
               >
-                Start NOW
+                ISiA
               </Link>
             </nav>
             {/* Mobile: hamburger */}

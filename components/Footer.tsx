@@ -32,18 +32,18 @@ const qr_code = "/assets/qr.webp";
 
 const Footer = () => {
   return (
-    <footer className="text-white py-10 px-6 bg-gradient-to-tl from-rose-400 via-red-400 to-rose-400">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
+    <footer className="bg-gradient-to-tl from-rose-400 via-red-400 to-rose-400 px-5 py-10 text-white sm:px-6">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {/* Logo & Description */}
         <div>
-          <Link href="/" className="flex items-center -mt-9">
+          <Link href="/" className="flex items-center">
             <Image
               src="/assets/tesla.png"
               alt="logo"
               loading="lazy"
               width={128}
               height={128}
-              className="h-32 w-32 object-contain"
+              className="h-24 w-24 object-contain sm:h-28 sm:w-28"
             />
           </Link>
           <p className="text-sm text-gray-200 max-w-xs">

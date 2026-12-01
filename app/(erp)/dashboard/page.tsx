@@ -1,18 +1,24 @@
+import Link from "next/link";
 import { PageHeader } from "@/components/erp/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { requirePermission } from "@/lib/auth/require-auth";
+import { requirePagePermission } from "@/lib/auth/require-auth";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { connectDb } from "@/lib/db/mongoose";
 import { User } from "@/models/user.model";
+import { getInventorySummary } from "@/services/inventory.service";
 
 export default async function DashboardPage() {
-  const session = await requirePermission(PERMISSIONS.DASHBOARD_READ);
+  const session = await requirePagePermission(PERMISSIONS.DASHBOARD_READ);
 
   let userCount: number | null = null;
+  let inventory: Awaited<ReturnType<typeof getInventorySummary>> | null = null;
   let dbError: string | null = null;
   try {
     await connectDb();
-    userCount = await User.countDocuments({ deletedAt: null, isActive: true });
+    [userCount, inventory] = await Promise.all([
+      User.countDocuments({ deletedAt: null, isActive: true }),
+      getInventorySummary(),
+    ]);
   } catch (error) {
     dbError =
       error instanceof Error
@@ -20,11 +26,13 @@ export default async function DashboardPage() {
         : "Database is not available yet.";
   }
 
+  const custody = inventory?.custody ?? null;
+
   return (
     <div>
       <PageHeader
         title="Dashboard"
-        description={`Welcome back, ${session.name}. Operational KPIs will appear here as inventory, sales, and service data is added.`}
+        description={`Welcome back, ${session.name}.`}
       />
 
       {dbError ? (
@@ -44,19 +52,48 @@ export default async function DashboardPage() {
             <p className="text-3xl font-semibold">{userCount ?? "—"}</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Inventory value
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-semibold">—</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Ledger-based. Available after Phase 2.
-            </p>
-          </CardContent>
-        </Card>
+
+        {inventory?.inventoryValue !== null && inventory !== null ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Inventory value
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-semibold tabular-nums">{inventory.inventoryValue}</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {inventory.companyUnits} unit{inventory.companyUnits === 1 ? "" : "s"} at moving
+                average cost, warehouses and engineer bags.
+              </p>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {custody ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {custody.scope === "all" ? "Engineer custody" : "My bag"}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-semibold tabular-nums">
+                {custody.units} <span className="text-base font-normal text-muted-foreground">units</span>
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {custody.scope === "all"
+                  ? `Held by ${custody.engineers} engineer${custody.engineers === 1 ? "" : "s"}`
+                  : "Company stock in your bag"}
+                {custody.value ? ` · value ${custody.value}` : ""}.{" "}
+                <Link href="/inventory/custody" className="underline underline-offset-4">
+                  View
+                </Link>
+              </p>
+            </CardContent>
+          </Card>
+        ) : null}
+
         <Card>
           <CardHeader>
             <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -67,19 +104,6 @@ export default async function DashboardPage() {
             <p className="text-3xl font-semibold">—</p>
             <p className="mt-1 text-xs text-muted-foreground">
               Derived from customer ledger in Phase 3.
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Engineer custody
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-semibold">—</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Company stock at engineer locations. Phase 2.
             </p>
           </CardContent>
         </Card>

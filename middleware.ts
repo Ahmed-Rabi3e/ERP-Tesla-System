@@ -5,8 +5,11 @@ const COOKIE_NAME = process.env.AUTH_COOKIE_NAME || "tesla_erp_session";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
+  "/account",
+  "/forbidden",
   "/users",
   "/roles",
+  "/catalog",
   "/inventory",
   "/customers",
   "/sales",
@@ -44,10 +47,10 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // The "already signed in" redirect for /login is done by the login page,
+  // which checks the database. Doing it here (signature only) would loop
+  // /login <-> /dashboard for a revoked session whose token is still signed.
   if (pathname === "/login") {
-    if (authenticated) {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
-    }
     return NextResponse.next();
   }
 
@@ -64,8 +67,11 @@ export const config = {
   matcher: [
     "/login",
     "/dashboard/:path*",
+    "/account/:path*",
+    "/forbidden/:path*",
     "/users/:path*",
     "/roles/:path*",
+    "/catalog/:path*",
     "/inventory/:path*",
     "/customers/:path*",
     "/sales/:path*",

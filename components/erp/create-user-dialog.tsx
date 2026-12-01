@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { createUserAction, type ActionState } from "@/lib/auth/actions";
+import { createUserAction } from "@/lib/auth/actions";
 import { createUserSchema, type CreateUserInput } from "@/validations/auth";
 import { USER_ROLES } from "@/lib/auth/permissions";
 import { Button } from "@/components/ui/button";
@@ -19,13 +19,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { FieldError } from "@/components/erp/field-error";
+import { useValidatedAction } from "@/components/erp/use-validated-action";
 
 export function CreateUserDialog() {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    createUserAction,
-    {}
-  );
-
+  const [open, setOpen] = useState(false);
   const form = useForm<CreateUserInput>({
     resolver: zodResolver(createUserSchema),
     defaultValues: {
@@ -36,16 +34,22 @@ export function CreateUserDialog() {
       isActive: true,
     },
   });
+  const { formRef, state, pending, onSubmit } = useValidatedAction(
+    form,
+    createUserAction
+  );
+  const errors = form.formState.errors;
 
   useEffect(() => {
     if (state.success) {
       toast.success("User created");
       form.reset();
+      setOpen(false);
     }
-  }, [state.success, form]);
+  }, [state.nonce, state.success, form]);
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button>New user</Button>
       </DialogTrigger>
@@ -57,21 +61,35 @@ export function CreateUserDialog() {
             every server action, not only in the UI.
           </DialogDescription>
         </DialogHeader>
-        <form action={formAction} className="space-y-3">
+        <form ref={formRef} onSubmit={onSubmit} className="space-y-3" noValidate>
           {state.error ? (
             <p className="text-sm text-destructive">{state.error}</p>
           ) : null}
           <div className="space-y-1">
             <Label htmlFor="name">Name</Label>
-            <Input id="name" {...form.register("name")} />
+            <Input id="name" aria-invalid={!!errors.name} {...form.register("name")} />
+            <FieldError message={errors.name?.message} />
           </div>
           <div className="space-y-1">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" {...form.register("email")} />
+            <Input
+              id="email"
+              type="email"
+              aria-invalid={!!errors.email}
+              {...form.register("email")}
+            />
+            <FieldError message={errors.email?.message} />
           </div>
           <div className="space-y-1">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" {...form.register("password")} />
+            <Input
+              id="password"
+              type="password"
+              autoComplete="new-password"
+              aria-invalid={!!errors.password}
+              {...form.register("password")}
+            />
+            <FieldError message={errors.password?.message} />
           </div>
           <div className="space-y-1">
             <Label htmlFor="role">Role</Label>
@@ -86,6 +104,7 @@ export function CreateUserDialog() {
                 </option>
               ))}
             </select>
+            <FieldError message={errors.role?.message} />
           </div>
           <DialogFooter>
             <Button type="submit" disabled={pending}>

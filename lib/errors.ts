@@ -31,8 +31,35 @@ export class NotFoundError extends AppError {
   }
 }
 
+export class ConflictError extends AppError {
+  constructor(message = "This record conflicts with an existing one.") {
+    super(message, 409, "CONFLICT");
+    this.name = "ConflictError";
+  }
+}
+
+export class TooManyRequestsError extends AppError {
+  constructor(message = "Too many attempts. Please try again later.") {
+    super(message, 429, "TOO_MANY_REQUESTS");
+    this.name = "TooManyRequestsError";
+  }
+}
+
+/** True for MongoDB duplicate-key errors (E11000). */
+export function isDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === 11000
+  );
+}
+
 export function toErrorMessage(error: unknown): string {
   if (error instanceof AppError) return error.message;
+  if (isDuplicateKeyError(error)) {
+    return "This record conflicts with an existing one.";
+  }
   if (
     typeof error === "object" &&
     error !== null &&

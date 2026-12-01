@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/erp/login-form";
+import { safeNextPath } from "@/lib/auth/redirect";
+import { getSession } from "@/lib/auth/session";
 import {
   Card,
   CardContent,
@@ -16,10 +19,22 @@ type Props = {
   searchParams: Promise<{ next?: string }>;
 };
 
+async function hasLiveSession(): Promise<boolean> {
+  try {
+    return (await getSession()) !== null;
+  } catch {
+    // Database unavailable: show the form; signing in reports the error.
+    return false;
+  }
+}
+
 export default async function LoginPage({ searchParams }: Props) {
   const params = await searchParams;
-  const nextPath =
-    params.next && params.next.startsWith("/") ? params.next : "/dashboard";
+  const nextPath = safeNextPath(params.next);
+
+  if (await hasLiveSession()) {
+    redirect(nextPath);
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">

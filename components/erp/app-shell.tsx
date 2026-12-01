@@ -78,6 +78,9 @@ export function AppShell({ user, children }: Props) {
                 {user.email}
                 <div className="mt-0.5 font-medium text-foreground">{user.role}</div>
               </div>
+              <DropdownMenuItem asChild>
+                <Link href="/account">My account</Link>
+              </DropdownMenuItem>
               <form action={logoutAction}>
                 <DropdownMenuItem asChild>
                   <button type="submit" className="w-full text-left">

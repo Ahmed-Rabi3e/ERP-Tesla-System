@@ -32,25 +32,23 @@ export const ERP_NAV: NavItem[] = [
     permission: PERMISSIONS.DASHBOARD_READ,
   },
   {
-    href: "/products",
+    // `/products` is the public marketing catalog; the ERP module lives at /catalog.
+    href: "/catalog",
     label: "Products",
     icon: Package,
     permission: PERMISSIONS.PRODUCTS_READ,
-    comingSoon: true,
   },
   {
     href: "/inventory",
     label: "Inventory",
     icon: Warehouse,
     permission: PERMISSIONS.INVENTORY_READ,
-    comingSoon: true,
   },
   {
     href: "/customers",
     label: "Customers",
     icon: Users,
     permission: PERMISSIONS.CUSTOMERS_READ,
-    comingSoon: true,
   },
   {
     href: "/sales",

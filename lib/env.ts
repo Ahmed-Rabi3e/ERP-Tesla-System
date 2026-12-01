@@ -1,11 +1,22 @@
 import { z } from "zod";
 
+const booleanFlag = z
+  .enum(["true", "false", "1", "0"])
+  .optional()
+  .transform((value) => value === "true" || value === "1");
+
 const envSchema = z.object({
   MONGODB_URI: z.string().min(1, "MONGODB_URI is required"),
   MONGODB_DB_NAME: z.string().min(1).default("tesla_erp"),
+  MONGODB_SERVER_SELECTION_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(10_000),
   AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
   AUTH_COOKIE_NAME: z.string().min(1).default("tesla_erp_session"),
   AUTH_COOKIE_MAX_AGE: z.coerce.number().int().positive().default(60 * 60 * 24 * 7),
+  TRUST_PROXY: booleanFlag,
   SEED_ADMIN_EMAIL: z.string().optional(),
   SEED_ADMIN_NAME: z.string().optional(),
   SEED_ADMIN_PASSWORD: z.string().optional(),
@@ -18,9 +29,12 @@ export function getServerEnv(): ServerEnv {
   const parsed = envSchema.safeParse({
     MONGODB_URI: process.env.MONGODB_URI,
     MONGODB_DB_NAME: process.env.MONGODB_DB_NAME,
+    MONGODB_SERVER_SELECTION_TIMEOUT_MS:
+      process.env.MONGODB_SERVER_SELECTION_TIMEOUT_MS,
     AUTH_SECRET: process.env.AUTH_SECRET,
     AUTH_COOKIE_NAME: process.env.AUTH_COOKIE_NAME,
     AUTH_COOKIE_MAX_AGE: process.env.AUTH_COOKIE_MAX_AGE,
+    TRUST_PROXY: process.env.TRUST_PROXY,
     SEED_ADMIN_EMAIL: process.env.SEED_ADMIN_EMAIL,
     SEED_ADMIN_NAME: process.env.SEED_ADMIN_NAME,
     SEED_ADMIN_PASSWORD: process.env.SEED_ADMIN_PASSWORD,

@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
-import { login, logout } from "@/services/auth.service";
-import { toErrorMessage, UnauthorizedError } from "@/lib/errors";
+import { logout } from "@/services/auth.service";
+
+// Sign-in goes through the `loginAction` server action only (single code path
+// with throttling and auditing). This route exposes the current session for
+// client-side consumers and supports sign-out.
 
 export async function GET() {
   const session = await getSession();
@@ -9,17 +12,6 @@ export async function GET() {
     return NextResponse.json({ user: null }, { status: 401 });
   }
   return NextResponse.json({ user: session });
-}
-
-export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const session = await login(body);
-    return NextResponse.json({ user: session });
-  } catch (error) {
-    const status = error instanceof UnauthorizedError ? 401 : 400;
-    return NextResponse.json({ error: toErrorMessage(error) }, { status });
-  }
 }
 
 export async function DELETE() {

@@ -9,15 +9,18 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { listRoles } from "@/services/auth.service";
+import { requirePagePermission } from "@/lib/auth/require-auth";
+import { PERMISSIONS } from "@/lib/auth/permissions";
 
 export default async function RolesPage() {
+  await requirePagePermission(PERMISSIONS.ROLES_READ);
   const roles = await listRoles();
 
   return (
     <div>
       <PageHeader
         title="Roles"
-        description="Built-in roles. Custom permission overrides can be stored on each user. Server actions always re-check these permissions."
+        description="Built-in roles. Permissions shown here are exactly what the server enforces. Per-user overrides are edited on each user's page."
       />
       <div className="rounded-lg border bg-card">
         <Table>
